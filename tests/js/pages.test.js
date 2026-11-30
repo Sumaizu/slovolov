@@ -551,7 +551,7 @@ test('оверлей: у особых ников свой цвет — в чат
   forget();
 });
 
-test('оверлей: снежный ник — по нику бежит блик, в лад в чате и в счёте', async () => {
+test('оверлей: ник higashi_vo — бьётся сердцем, в лад в чате и в счёте', async () => {
   forget();
   const { frame, w, game, chat } = await playing('hint_every=0');
   const style = (node, pseudo) => w.getComputedStyle(node, pseudo);
@@ -561,9 +561,9 @@ test('оверлей: снежный ник — по нику бежит бли�
   chat.onMessage('higashi_vo', game.answers().words[0].word, false, { login: 'higashi_vo' });
   await until(() => rows().length === 2, 'два сообщения');
   eq(style(rows()[0]).borderTopWidth, '0px');
-  eq(style(rows()[0].querySelector('b')).animationName, 'snow-glint');
+  eq(style(rows()[0].querySelector('b')).animationName, 'heartbeat');
   await until(() => w.document.querySelector('#list-round .name.snow'), 'ник в счёте раунда');
-  await until(() => inStep(w, 'snow-glint', 4), 'блик в чате и в счёте идёт в лад');
+  await until(() => inStep(w, 'heartbeat', 4), 'сердцебиение в чате и в счёте идёт в лад');
   frame.remove();
   forget();
 });
