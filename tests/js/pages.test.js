@@ -603,6 +603,23 @@ test('оверлей: ник sulffur_ — переливы нефрита, фи�
   forget();
 });
 
+test('оверлей: ник Seruka — розовые переливы, в лад в чате и в счёте', async () => {
+  forget();
+  const { frame, w, game, chat } = await playing('hint_every=0');
+  const style = (node) => w.getComputedStyle(node);
+  const rows = () => all(w, '#chat .msg');
+  chat.onMessage('Seruka', 'привет', false, { login: 'seruka' });
+  await wait(700);
+  chat.onMessage('Seruka', game.answers().words[0].word, false, { login: 'seruka' });
+  await until(() => rows().length === 2, 'два сообщения');
+  const nick = rows()[0].querySelector('b');
+  eq([nick.className, style(nick).animationName], ['sakura', 'sakura']);
+  await until(() => w.document.querySelector('#list-round .name.sakura'), 'ник в счёте раунда');
+  await until(() => inStep(w, 'sakura', 4), 'переливы в чате и в счёте идут в лад');
+  frame.remove();
+  forget();
+});
+
 function inStep(w, name, count) {
   const phases = w.document.getAnimations().filter((item) => item.animationName === name)
     .map((item) => item.effect.getComputedTiming().progress);

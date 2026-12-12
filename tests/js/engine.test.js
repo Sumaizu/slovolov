@@ -655,7 +655,7 @@ test('чат: особые ники узнаются по логину, у ка�
   const { game } = startRound();
   eq(Array.from(STARS), [['sumaizu', 'rainbow'], ['sukoshissrb', 'white'], ['fra3a', 'thyme'],
     ['welovegames', 'heart'], ['higashi_vo', 'snow'], ['renozis', 'glare'],
-    ['sulffur_', 'gem']]);
+    ['sulffur_', 'gem'], ['seruka', 'sakura']]);
   game.feed('Sumaizu', 'привет', { login: 'sumaizu' });
   game.feed('Петя', 'привет', { login: 'petya' });
   game.feed('Ник На Кириллице', 'привет', { login: 'sumaizu' });
@@ -667,9 +667,10 @@ test('чат: особые ники узнаются по логину, у ка�
   game.feed('higashi_vo', 'привет');
   game.feed('Renozis', 'привет', { login: 'renozis' });
   game.feed('sulffur_', 'привет');
+  game.feed('Seruka', 'привет', { login: 'seruka' });
   game.feed('constructor', 'привет');
   const state = game.snapshot();
-  eq(state.feed.map((m) => m.star), ['rainbow', '', 'rainbow', '', 'rainbow', 'white', 'thyme', 'heart', 'snow', 'glare', 'gem', '']);
+  eq(state.feed.map((m) => m.star), ['rainbow', '', 'rainbow', '', 'rainbow', 'white', 'thyme', 'heart', 'snow', 'glare', 'gem', 'sakura', '']);
   eq(state.stars, Array.from(STARS));
 });
 
