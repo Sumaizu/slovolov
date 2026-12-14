@@ -620,6 +620,23 @@ test('оверлей: ник Seruka — розовые переливы, в ла
   forget();
 });
 
+test('оверлей: ник noika__ — волна света, в лад в чате и в счёте', async () => {
+  forget();
+  const { frame, w, game, chat } = await playing('hint_every=0');
+  const style = (node) => w.getComputedStyle(node);
+  const rows = () => all(w, '#chat .msg');
+  chat.onMessage('noika__', 'привет', false, { login: 'noika__' });
+  await wait(700);
+  chat.onMessage('noika__', game.answers().words[0].word, false, { login: 'noika__' });
+  await until(() => rows().length === 2, 'два сообщения');
+  const nick = rows()[0].querySelector('b');
+  eq([nick.className, style(nick).animationName], ['lime', 'lime']);
+  await until(() => w.document.querySelector('#list-round .name.lime'), 'ник в счёте раунда');
+  await until(() => inStep(w, 'lime', 4), 'переливы в чате и в счёте идут в лад');
+  frame.remove();
+  forget();
+});
+
 function inStep(w, name, count) {
   const phases = w.document.getAnimations().filter((item) => item.animationName === name)
     .map((item) => item.effect.getComputedTiming().progress);
