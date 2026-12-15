@@ -3,7 +3,7 @@ import { clean, fromQuery } from './config.js';
 import { demoState } from './demo.js';
 import { Game, Scores } from './engine.js';
 import { playAll } from './sound.js';
-import { playNote, reportPlay } from './stats.js';
+import { PlayTracker, playNote, reportPlay } from './stats.js';
 import { View } from './view.js';
 import { Dictionary } from './words.js';
 
@@ -120,9 +120,22 @@ async function run(view) {
   game.onchange = refresh;
   setInterval(() => game.tick(), 250);
 
+  const plays = new PlayTracker(STATS_EVERY_SECONDS);
   const notePlay = () => {
-    if (live && game.state !== 'stopped') reportPlay(playNote('slovolov', settings, EMBEDDED));
+    if (live && game.state !== 'stopped' && plays.take()) {
+      reportPlay(playNote('slovolov', settings, EMBEDDED, chat.status.roomId));
+    }
   };
+  let scored = game.scores, gains = game.scores.gains;
+  setInterval(() => {
+    if (game.scores !== scored) {
+      scored = game.scores;
+      gains = scored.gains;
+    } else if (scored.gains !== gains) {
+      gains = scored.gains;
+      if (plays.played()) notePlay();
+    }
+  }, 1000);
   setInterval(notePlay, STATS_EVERY_SECONDS * 1000);
 
   window.slovolov = {

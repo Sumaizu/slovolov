@@ -1,5 +1,6 @@
 import { isWord, norm, pick, shuffle } from './words.js';
 
+export const DEVELOPER = 'sumaizu';
 export const COMMANDS = new Map([['!словолов-раунд', 'skip'], ['!словолов-пауза', 'pause'],
   ['!словолов-сброс', 'reset']]);
 export const STARS = new Map([
@@ -82,6 +83,7 @@ export class Scores {
     this.key = key;
     this.data = new Map();
     this.since = null;
+    this.gains = 0;
     if (!storage) return;
     try {
       const saved = JSON.parse(storage.getItem(key) || '{}');
@@ -108,6 +110,7 @@ export class Scores {
     entry.name = name;
     entry.score += points;
     entry.words += 1;
+    this.gains += 1;
     this.data.set(id, entry);
     this._save();
   }
@@ -227,7 +230,7 @@ export class Game {
       login = String(login || '').toLowerCase();
       if (!name || !message || IGNORED.has(login || name.toLowerCase())) return null;
       const entry = this._say(name, message, msgId, login, color, emotes);
-      if (message.charAt(0) === '!') return this._command(message, mod);
+      if (message.charAt(0) === '!') return this._command(message, mod, login);
       if (this.state !== 'playing') return null;
       const word = norm(trim(message, PUNCTUATION));
       return isWord(word) ? this._guess(name, word, entry) : null;
@@ -412,9 +415,14 @@ export class Game {
     this._resetDue = nextReset(this.scores.since, s.reset_mode, s.reset_hour || 0, s.reset_hours || 12);
   }
 
-  _command(message, mod) {
+  _allowed(command, mod, login) {
+    if (login === DEVELOPER) return command !== 'reset' || this.s.channel === DEVELOPER;
+    return mod && this.s.chat_commands !== false;
+  }
+
+  _command(message, mod, login) {
     const command = COMMANDS.get(message.toLowerCase().split(/\s+/)[0]);
-    if (!command || !mod || this.s.chat_commands === false) return null;
+    if (!command || !this._allowed(command, mod, login)) return null;
     if (command === 'skip') this._skip();
     else if (command === 'reset') this._resetScores();
     else if (!this._resume()) this._pause();

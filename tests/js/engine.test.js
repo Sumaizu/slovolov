@@ -512,6 +512,16 @@ test('команды: выключаются настройкой', () => {
   eq(game.snapshot().state, 'playing');
 });
 
+test('команды: Sumaizu управляет игрой на любом канале, даже без галочки; сброс — только у себя', () => {
+  const { game } = startRound({ settings: { chat_commands: false, channel: 'streamer' } });
+  eq(game.feed('Самозванец', '!словолов-пауза', { login: 'samozvanec', mod: true }), null);
+  eq(game.feed('Sumaizu', '!словолов-пауза', { login: 'sumaizu' }).command, 'pause');
+  eq(game.snapshot().state, 'paused');
+  eq(game.feed('Sumaizu', '!словолов-сброс', { login: 'sumaizu', mod: true }), null);
+  const own = startRound({ settings: { chat_commands: false, channel: 'sumaizu' } }).game;
+  eq(own.feed('Sumaizu', '!словолов-сброс', { login: 'sumaizu' }).command, 'reset');
+});
+
 test('настройки на ходу: подсказки, перемешивание и лимит времени действуют сразу', () => {
   const { game, clock, events } = startRound({ settings: { hint_every: 0, shuffle_every: 0 } });
   const start = clock.t, letters = game.snapshot().letters.join('');
