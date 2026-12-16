@@ -1,5 +1,5 @@
 import { DEFAULTS, clean, fromQuery, toQuery } from '../../site/js/config.js';
-import { PlayTracker, playNote, reportPlay } from '../../site/js/stats.js';
+import { PlayTracker, chatEvent, chatNote, playNote, reportChat, reportPlay } from '../../site/js/stats.js';
 import { eq, no, ok, test } from './harness.js';
 
 test('настройки: значения по умолчанию', () => {
@@ -101,7 +101,8 @@ test('статистика: отметка о запуске — только с
   eq(playNote('slovolov', { channel: '', webcam: 'cam' }, false, '123'), null);
   eq(playNote('slovolov', { channel: 'some_one', webcam: 'cam' }, false, ''), null, 'нет номера — такого канала нет');
   eq(playNote('slovolov', { channel: 'some_one', webcam: 'vtuber' }, true, '123'),
-    { game: 'slovolov', channel: 'some_one', mode: 'vtuber', place: 'browser', room: '123' });
+    { game: 'slovolov', channel: 'some_one', mode: 'vtuber', place: 'browser', room: '123', bot: true });
+  eq(playNote('slovolov', { channel: 'some_one', webcam: 'cam', chat_bot: false }, false, '123').bot, false, 'чат-бот Серука выключен галочкой');
   eq(playNote('slovolov', { channel: 'some_one', webcam: 'none' }, false, '123').place, 'obs');
   eq(playNote('slovolov', { channel: 'some_one', webcam: 'cam', mini: true }, false, '123').mode, 'mini');
   eq([reportPlay({ game: 'x' }, '127.0.0.1'), reportPlay({ game: 'x' }, 'sumaizu.github.io'), reportPlay(null, 'gamesonstream.ru')],
@@ -120,4 +121,16 @@ test('статистика: отметка — только когда в игр
   eq(plays.take(), true, 'а по таймеру — да');
   now += 600;
   eq(plays.take(), false, 'десять минут никто не играл — отметки нет');
+});
+
+test('чат-бот: оповещение о конце раунда — главное слово и лучший игрок; без очков — молчит', () => {
+  const said = chatEvent({ type: 'round_end', round: 3, base: 'метла', scores: [{ name: 'Вася', pts: 12 }, { name: 'Петя', pts: 4 }] });
+  eq(said, { kind: 'раунд', data: { round: 3, word: 'метла', nick: 'Вася', points: 12 } });
+  eq(chatEvent({ type: 'round_end', round: 4, base: 'метла', scores: [] }), null);
+  eq(chatEvent({ type: 'guess', user: 'Вася' }), null);
+  eq(chatNote('slovolov', { channel: 'some_one', chat_bot: false }, '123', said), null, 'галочка «Чат-бот Серука» снята');
+  eq(chatNote('slovolov', { channel: 'some_one' }, '', said), null, 'нет номера канала');
+  eq(chatNote('slovolov', { channel: 'some_one' }, '123', null), null);
+  eq(chatNote('slovolov', { channel: 'some_one', chat_bot: true }, '123', said), Object.assign({ game: 'slovolov', channel: 'some_one', room: '123' }, said));
+  eq(reportChat({ game: 'x' }, '127.0.0.1'), false);
 });

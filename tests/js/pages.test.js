@@ -869,7 +869,7 @@ test('страница: кнопка «Настройки» открывает �
   }
   ok(place(w.document.querySelector('.switch')).height < 48);
   const commands = Array.from(w.document.querySelectorAll('.check code'));
-  eq(commands.map((node) => node.textContent), ['!словолов-раунд', '!словолов-пауза', '!словолов-сброс']);
+  eq(commands.map((node) => node.textContent), ['!словолов-раунд', '!словолов-пауза', '!словолов-сброс', '!игры', '!правила', '!команды', '!баг']);
   ok(place(commands[1]).top > place(commands[0]).bottom - 2);
   toggle.click();
   ok(panel.hidden);

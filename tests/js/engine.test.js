@@ -857,3 +857,12 @@ test('игра: много раундов подряд идут без сбое�
   }
   ok(game.snapshot().round > 20);
 });
+
+test('чат-бот Серука: на чужом канале её сообщения игра пропускает, на канале Sumaizu она играет', () => {
+  const { game } = startRound({ settings: { channel: 'streamer' } });
+  eq(game.feed('Seruka', 'тема', { login: 'seruka' }), null);
+  eq([game.snapshot().found, game.snapshot().feed.length], [0, 0]);
+  const own = startRound({ settings: { channel: 'sumaizu' } }).game;
+  own.feed('Seruka', 'тема', { login: 'seruka' });
+  eq(own.snapshot().feed.length, 1);
+});
